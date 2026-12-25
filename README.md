@@ -6,7 +6,7 @@ night's boss, and collect נ ג ה פ for eight seconds of Miracle Spin. Clear a
 candle is lit on the chanukiah; clear all eight and the game is won (and goes on, endless).
 
 Built from the [physics-multithreaded-c](https://github.com/awsm-fun/awsm-template-physics-multithreaded-c)
-template, now on awsm-renderer 0.50.0. That template's own documentation (architecture, bridge,
+template, now on awsm-renderer 0.50.2. That template's own documentation (architecture, bridge,
 frame pacing, stats panel) is in [`docs/TEMPLATE.md`](docs/TEMPLATE.md); everything there
 still applies.
 
