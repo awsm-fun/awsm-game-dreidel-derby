@@ -1,0 +1,8 @@
+{
+  "slug": "dreidel-derby",
+  "collection": "games",
+  "title": "Dreidel Derby",
+  "blurb": "A physics brawler on a Chanukah table, eight nights long: charge your ram, knock rival dreidels off the edge and into the Pot, chain combos, and light a candle for every night you clear",
+  "added": "2026-11-23",
+  "tags": ["physics", "game", "c", "chanukah"]
+}

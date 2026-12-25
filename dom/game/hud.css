@@ -1,0 +1,1693 @@
+/* YOUR GAME: start here
+ *
+ * hud.css — everything drawn over the canvas by dom/game/hud.js.
+ *
+ * Sizes follow the window (`--u`, about 1 px at 1440 × 900), so the HUD stays
+ * in proportion to the board at any size.
+ */
+
+@font-face {
+  font-family: 'Derby';
+  src: url('../fonts/FrankRuhlLibre-Black.ttf') format('truetype');
+  font-display: block;
+}
+
+.dd {
+  --u: clamp(0.62px, min(0.0694vw, 0.111vh), 1.6px);
+  --navy: #111b32;
+  --glass: rgba(13, 19, 36, 0.78);
+  --line: rgba(245, 187, 80, 0.38);
+  --you: #65b8ff;
+  --gold: #f5bb50;
+  --cream: #fff4dd;
+  --red: #ff6b62;
+  --green: #86eba6;
+  --orange: #f29a4c;
+
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--cream);
+  font: 600 calc(16 * var(--u)) / 1.25 ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.dd [hidden] {
+  display: none !important;
+}
+
+/* In play, a soft vignette: the eye stays on the board, not on the half-cropped
+   props at the frame's edges. A CSS layer over the canvas (no GPU pass), under
+   the HUD (it is the root's own ::before, so every HUD element paints over it). */
+.dd.in-play::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 75% 70% at 50% 52%, transparent 55%, rgba(4, 6, 14, 0.24) 100%);
+}
+
+.dd-logo,
+.dd-glyph,
+.dd-number {
+  font-family: 'Derby', ui-serif, serif;
+  font-weight: 400;
+}
+
+.dd-key {
+  display: inline-block;
+  min-width: 1.3em;
+  padding: 0.12em 0.5em 0.16em;
+  border: 1px solid rgba(255, 244, 221, 0.5);
+  border-bottom-width: 3px;
+  border-radius: 0.35em;
+  background: rgba(255, 244, 221, 0.12);
+  font-size: 0.85em;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.dd-you {
+  color: var(--you);
+}
+
+.dd-gold {
+  color: var(--gold);
+}
+
+.dd-red {
+  color: var(--red);
+}
+
+/* ── In play: the top band ───────────────────────────────────────────── */
+
+.dd-score,
+.dd-night,
+.dd-set {
+  position: absolute;
+  top: calc(14 * var(--u));
+  box-sizing: border-box;
+  height: calc(82 * var(--u));
+  padding: calc(8 * var(--u)) calc(18 * var(--u));
+  border: 1px solid var(--line);
+  border-radius: calc(14 * var(--u));
+  background: var(--glass);
+}
+
+.dd-score {
+  left: calc(18 * var(--u));
+  min-width: calc(190 * var(--u));
+}
+
+.dd-night {
+  right: calc(18 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(16 * var(--u));
+  min-width: calc(120 * var(--u));
+  text-align: right;
+}
+
+.dd-night .dd-value small {
+  margin-left: 0.3em;
+  font-size: calc(14 * var(--u));
+  letter-spacing: 0.06em;
+  opacity: 0.65;
+}
+
+/* A pip per rival this night: filled until it is knocked out. */
+.dd-pips {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(5 * var(--u));
+}
+
+.dd-pip-grid {
+  display: grid;
+  gap: calc(4 * var(--u));
+}
+
+.dd-pip-grid i {
+  width: calc(10 * var(--u));
+  height: calc(10 * var(--u));
+  box-sizing: border-box;
+  border: 1.5px solid rgba(255, 107, 98, 0.55);
+  border-radius: 50%;
+  transition: background 0.25s ease;
+}
+
+.dd-pip-grid i.on {
+  border-color: var(--red);
+  background: var(--red);
+}
+
+/* The boss's pip: bigger, gold. */
+.dd-pip-grid i.boss {
+  transform: scale(1.35);
+  border-color: rgba(245, 187, 80, 0.7);
+}
+
+.dd-pip-grid i.boss.on {
+  border-color: var(--gold);
+  background: var(--gold);
+}
+
+.dd-pips small.boss {
+  color: var(--gold);
+  opacity: 1;
+  font-weight: 800;
+}
+
+.dd-pips small {
+  font-size: calc(11 * var(--u));
+  letter-spacing: 0.1em;
+  opacity: 0.7;
+}
+
+.dd-label {
+  font-size: calc(12 * var(--u));
+  letter-spacing: 0.14em;
+  opacity: 0.72;
+}
+
+.dd-value {
+  font-size: calc(40 * var(--u));
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.dd-best {
+  margin-left: 0.6em;
+  font-size: calc(12 * var(--u));
+  opacity: 0.65;
+}
+
+/* Under the score, only from ×2: the multiplier and the time left to keep it. */
+.dd-combo {
+  --combo: var(--gold);
+  position: absolute;
+  top: calc(104 * var(--u));
+  left: calc(18 * var(--u));
+  box-sizing: border-box;
+  min-width: calc(120 * var(--u));
+  padding: calc(4 * var(--u)) calc(14 * var(--u)) calc(8 * var(--u));
+  border: 1px solid var(--combo);
+  border-radius: calc(12 * var(--u));
+  background: var(--glass);
+  color: var(--combo);
+  transform-origin: left center;
+}
+
+.dd-combo > div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45em;
+}
+
+.dd-combo span {
+  font-size: calc(40 * var(--u));
+  line-height: 1;
+}
+
+.dd-combo small {
+  font-size: calc(12 * var(--u));
+  letter-spacing: 0.14em;
+}
+
+.dd-combo-bar {
+  height: calc(5 * var(--u));
+  margin-top: calc(4 * var(--u));
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.dd-combo-bar i {
+  display: block;
+  height: 100%;
+  background: var(--combo);
+  transform-origin: left;
+}
+
+.dd-combo.up {
+  animation: dd-combo 0.4s ease-out;
+}
+
+.dd-set {
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--u));
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+/* Right to left, as Hebrew reads. */
+.dd-slots {
+  display: flex;
+  gap: calc(8 * var(--u));
+  direction: rtl;
+}
+
+.dd-slot {
+  display: grid;
+  place-items: center;
+  width: calc(50 * var(--u));
+  height: calc(56 * var(--u));
+  border: 2px dashed rgba(245, 187, 80, 0.5);
+  border-radius: calc(9 * var(--u));
+  color: rgba(255, 244, 221, 0.38);
+  font-size: calc(38 * var(--u));
+  line-height: 1;
+}
+
+.dd-slot.on {
+  border: 2px solid #ffe29a;
+  background: var(--gold);
+  color: var(--navy);
+  box-shadow: 0 0 calc(16 * var(--u)) rgba(245, 187, 80, 0.7);
+  animation: dd-slot 0.35s ease-out;
+}
+
+.dd-goal {
+  color: var(--gold);
+  font-size: calc(15 * var(--u));
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+}
+
+.dd-goal small {
+  display: block;
+  color: var(--cream);
+  font-size: calc(12 * var(--u));
+  letter-spacing: 0;
+  opacity: 0.7;
+}
+
+.dd-set.miracle {
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(6 * var(--u));
+  min-width: calc(390 * var(--u));
+  border: 2px solid #ffe29a;
+  background: rgba(82, 52, 6, 0.9);
+  box-shadow: 0 0 calc(34 * var(--u)) rgba(245, 187, 80, 0.65);
+}
+
+.dd-miracle-text {
+  color: #ffe29a;
+  font-size: calc(22 * var(--u));
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.dd-miracle-rule {
+  font-size: calc(12 * var(--u));
+}
+
+.dd-miracle-bar {
+  width: 100%;
+  height: calc(7 * var(--u));
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.dd-miracle-bar i,
+.dd-ram i,
+.dd-tag i b {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+}
+
+.dd-miracle-bar i {
+  background: #ffe29a;
+}
+
+/* ── In play: the bottom band ────────────────────────────────────────── */
+
+.dd-lives {
+  position: absolute;
+  bottom: calc(16 * var(--u));
+  left: calc(18 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  padding: calc(8 * var(--u)) calc(14 * var(--u));
+  border: 1px solid var(--line);
+  border-radius: calc(14 * var(--u));
+  background: var(--glass);
+}
+
+.dd-lives svg {
+  width: calc(28 * var(--u));
+  height: calc(38 * var(--u));
+  fill: var(--you);
+}
+
+.dd-lives svg.gone {
+  fill: rgba(255, 244, 221, 0.15);
+}
+
+.dd-lives.hurt {
+  animation: dd-hurt 0.7s ease-out;
+}
+
+
+.dd-ram {
+  position: absolute;
+  bottom: calc(16 * var(--u));
+  left: 50%;
+  box-sizing: border-box;
+  min-width: calc(330 * var(--u));
+  padding: 0 calc(16 * var(--u));
+  white-space: nowrap;
+  height: calc(46 * var(--u));
+  transform: translateX(-50%);
+  overflow: hidden;
+  border: 2px solid rgba(255, 244, 221, 0.25);
+  border-radius: calc(14 * var(--u));
+  background: var(--glass);
+}
+
+.dd-ram i {
+  position: absolute;
+  inset: 0;
+  background: rgba(101, 184, 255, 0.35);
+}
+
+.dd-ram > span {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  height: 100%;
+  letter-spacing: 0.07em;
+}
+
+.dd-ram.ready {
+  border-color: var(--green);
+}
+
+.dd-ram.ready i {
+  background: rgba(134, 235, 166, 0.28);
+}
+
+.dd-ram.refilled {
+  animation: dd-refill 0.4s ease-out;
+}
+
+.dd-ram.denied {
+  animation: dd-deny 0.3s ease-out;
+}
+
+/* Holding the ram: the bar fills with the charge, in gold. */
+.dd-ram.charging {
+  border-color: var(--gold);
+}
+
+/* They are holding it already: the key is not news, and the words fit. */
+.dd-ram:is(.charging, .full, .straining) .dd-key {
+  display: none;
+}
+
+.dd-ram.charging i {
+  background: rgba(245, 187, 80, 0.45);
+}
+
+.dd-ram.full {
+  box-shadow: 0 0 calc(20 * var(--u)) rgba(245, 187, 80, 0.7);
+  animation: dd-full 0.5s ease-in-out infinite alternate;
+}
+
+.dd-ram.full b {
+  color: #ffe29a;
+}
+
+/* Past the PERFECT window: weaker now, and about to fizzle. */
+.dd-ram.straining {
+  border-color: var(--red);
+  box-shadow: 0 0 calc(22 * var(--u)) rgba(255, 90, 80, 0.75);
+  animation: dd-full 0.18s ease-in-out infinite alternate;
+}
+
+.dd-ram.straining b {
+  color: #ffb3a8;
+}
+
+.dd-coach {
+  position: absolute;
+  bottom: calc(74 * var(--u));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: calc(8 * var(--u)) calc(18 * var(--u));
+  border: 1px solid var(--you);
+  border-radius: 99px;
+  background: var(--glass);
+  font-size: calc(17 * var(--u));
+  white-space: nowrap;
+}
+
+.dd-mute {
+  position: absolute;
+  /* Beside the Settings button, its baseline level with the button's middle. */
+  right: calc(152 * var(--u));
+  bottom: calc(34 * var(--u));
+  font-size: calc(12 * var(--u));
+  opacity: 0.65;
+}
+
+/* ── Fullscreen (bottom right, on every screen) ─────────────────────────
+   The lives panel's twin across the bottom band: the same glass, gold line
+   and height. runtime/kit/fullscreen.js sets aria-pressed while fullscreen,
+   which swaps the outward brackets for inward ones. */
+
+.dd-fullscreen {
+  position: absolute;
+  right: calc(18 * var(--u));
+  bottom: calc(16 * var(--u));
+  display: grid;
+  place-items: center;
+  width: calc(56 * var(--u));
+  height: calc(56 * var(--u));
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: calc(14 * var(--u));
+  background: var(--glass);
+  color: var(--gold);
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.dd-fullscreen svg {
+  width: calc(26 * var(--u));
+  height: calc(26 * var(--u));
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dd-fullscreen:hover {
+  border-color: var(--gold);
+  box-shadow: 0 0 calc(16 * var(--u)) rgba(245, 187, 80, 0.45);
+}
+
+.dd-fullscreen:focus-visible {
+  outline: 3px solid var(--you);
+  outline-offset: 2px;
+}
+
+/* Settings: the Fullscreen button's twin, to its left. */
+.dd-gear {
+  right: calc(84 * var(--u));
+}
+
+.dd-fullscreen[aria-pressed='true'] .dd-fs-enter,
+.dd-fullscreen:not([aria-pressed='true']) .dd-fs-leave {
+  display: none;
+}
+
+/* ── On the board ────────────────────────────────────────────────────── */
+
+.dd-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+.dd-tag > div {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.dd-tag em {
+  display: inline-block;
+  padding: 0.08em 0.6em;
+  border-radius: 99px;
+  background: var(--glass);
+  color: var(--tag);
+  font-style: normal;
+  font-size: calc(14 * var(--u));
+  letter-spacing: 0.08em;
+}
+
+.dd-tag.is-you em {
+  background: var(--you);
+  color: var(--navy);
+  font-size: calc(17 * var(--u));
+  font-weight: 800;
+}
+
+/* The arrow under YOU. */
+.dd-tag.is-you em::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  border: calc(7 * var(--u)) solid transparent;
+  border-top-color: var(--you);
+  transform: translateX(-50%);
+}
+
+.dd-tag i {
+  display: block;
+  width: calc(52 * var(--u));
+  height: calc(5 * var(--u));
+  margin: 0 auto calc(3 * var(--u));
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.dd-tag i b {
+  background: var(--you);
+}
+
+.dd-tag.alert em {
+  background: var(--red);
+  color: var(--navy);
+  font-size: calc(17 * var(--u));
+  font-weight: 800;
+}
+
+.dd-tag.open em {
+  background: var(--green);
+  color: var(--navy);
+  font-weight: 800;
+}
+
+/* A boss's name: bigger, ringed in its colour. */
+.dd-tag.boss em {
+  font-size: calc(17 * var(--u));
+  font-weight: 800;
+  box-shadow: 0 0 0 calc(2 * var(--u)) var(--tag);
+}
+
+.dd-tag.is-you.charging em {
+  background: var(--gold);
+}
+
+.dd-tag.is-you.charging em::after {
+  border-top-color: var(--gold);
+}
+
+.dd-tag.is-you.danger em {
+  background: var(--red);
+}
+
+.dd-tag.is-you.danger em::after {
+  border-top-color: var(--red);
+}
+
+/* The Pot's label, on the hole. Quiet: it is there to be learned, then ignored. */
+.dd-pot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.1em 0.6em;
+  border-radius: 99px;
+  background: rgba(13, 19, 36, 0.55);
+  color: rgba(245, 187, 80, 0.75);
+  font-size: calc(12 * var(--u));
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  translate: -50% -50%;
+  /* The game moves it a few times a second: this fills in between. */
+  transition: transform 0.2s linear;
+  will-change: transform;
+}
+
+
+/* Your ram's aim while it charges: blue, gold at full, red about to fizzle. */
+.dd-aim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: rgba(101, 184, 255, 0.85);
+  filter: drop-shadow(0 0 3px rgba(6, 9, 18, 0.8));
+}
+
+.dd-aim.full {
+  color: #ffe29a;
+}
+
+.dd-aim.straining {
+  color: var(--red);
+}
+
+.dd-pop {
+  position: absolute;
+  color: var(--pop, var(--cream));
+  font-size: calc(22 * var(--u));
+  font-weight: 800;
+  white-space: nowrap;
+  text-align: center;
+  text-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.55),
+    0 0 calc(10 * var(--u)) rgba(0, 0, 0, 0.6);
+  animation: dd-pop 0.95s ease-out forwards;
+}
+
+.dd-pop.big {
+  font-size: calc(36 * var(--u));
+}
+
+.dd-pop small {
+  display: block;
+  font-size: 0.6em;
+}
+
+.dd-banner {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: calc(10 * var(--u)) calc(28 * var(--u));
+  border-radius: calc(16 * var(--u));
+  background: var(--glass);
+  color: var(--banner, var(--cream));
+  font-size: calc(38 * var(--u));
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+  animation: dd-banner 1.5s ease-out forwards;
+}
+
+.dd-banner small {
+  display: block;
+  color: var(--cream);
+  font-size: calc(17 * var(--u));
+  font-weight: 600;
+}
+
+/* The chanukiah's row, under the night-cleared banner. */
+.dd-candles {
+  position: absolute;
+  top: 41%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: calc(10 * var(--u)) calc(22 * var(--u));
+  border-radius: calc(14 * var(--u));
+  background: var(--glass);
+  text-align: center;
+  animation: dd-banner 3.5s ease-out forwards;
+}
+
+.dd-candles div {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: calc(10 * var(--u));
+  height: calc(40 * var(--u));
+}
+
+.dd-candles i {
+  position: relative;
+  width: calc(8 * var(--u));
+  height: calc(24 * var(--u));
+  border-radius: calc(2 * var(--u));
+  background: rgba(255, 244, 221, 0.25);
+}
+
+.dd-candles i.on {
+  background: var(--cream);
+}
+
+/* The flame. */
+.dd-candles i.on::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + 3 * var(--u));
+  left: 50%;
+  width: calc(8 * var(--u));
+  height: calc(12 * var(--u));
+  border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+  background: var(--gold);
+  box-shadow: 0 0 calc(10 * var(--u)) var(--gold);
+  transform: translateX(-50%);
+}
+
+.dd-candles i.new::before {
+  animation: dd-flame 0.8s ease-out;
+}
+
+.dd-candles small {
+  display: block;
+  margin-top: calc(6 * var(--u));
+  color: var(--gold);
+  font-size: calc(15 * var(--u));
+  letter-spacing: 0.08em;
+}
+
+/* ── Cut-ins: letterbox bars, with the board the only thing to look at ─ */
+
+.dd-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 11vh;
+  background: #000;
+  transition: transform 0.25s ease-in;
+}
+
+.dd-bar.top {
+  top: 0;
+  transform: translateY(-100%);
+}
+
+.dd-bar.bottom {
+  bottom: 0;
+  transform: translateY(100%);
+}
+
+.dd.cutin .dd-bar {
+  transform: none;
+  transition-duration: 0.12s;
+  transition-timing-function: ease-out;
+}
+
+/* Between nights and in a cut-in the bands step back. */
+.dd-play > .dd-score,
+.dd-play > .dd-combo,
+.dd-play > .dd-set,
+.dd-play > .dd-night,
+.dd-play > .dd-lives,
+.dd-play > .dd-ram,
+.dd-play > .dd-mute {
+  transition: opacity 0.25s ease;
+}
+
+.dd-play.interlude > :is(.dd-score, .dd-combo, .dd-set, .dd-night, .dd-lives, .dd-ram, .dd-mute) {
+  opacity: 0.55;
+}
+
+.dd-play.cutin > :is(.dd-score, .dd-combo, .dd-set, .dd-night, .dd-lives, .dd-ram, .dd-mute) {
+  opacity: 0.3;
+}
+
+/* ── Countdown: the night, its number, and what is new ───────────────── */
+
+.dd-countdown {
+  position: absolute;
+  top: 43%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.7);
+}
+
+.dd-intro-night {
+  color: var(--gold);
+  font-size: calc(30 * var(--u));
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.dd-count {
+  font-size: calc(150 * var(--u));
+  line-height: 1;
+}
+
+.dd-intro-sub {
+  display: inline-block;
+  margin-top: calc(6 * var(--u));
+  padding: calc(6 * var(--u)) calc(18 * var(--u));
+  border-radius: 99px;
+  background: var(--glass);
+  font-size: calc(18 * var(--u));
+  text-shadow: none;
+}
+
+.dd-intro-sub:empty {
+  display: none;
+}
+
+/* ── Title ───────────────────────────────────────────────────────────── */
+
+.dd-title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  box-sizing: border-box;
+  padding: 0 calc(56 * var(--u));
+  background: linear-gradient(
+    90deg,
+    rgba(9, 13, 26, 0.92) 0%,
+    rgba(9, 13, 26, 0.78) 34%,
+    rgba(9, 13, 26, 0) 58%
+  );
+}
+
+.dd-logo {
+  margin: 0;
+  color: var(--cream);
+  font-size: calc(96 * var(--u));
+  line-height: 0.88;
+}
+
+.dd-logo span {
+  display: block;
+  color: var(--gold);
+}
+
+.dd-sub {
+  margin: calc(16 * var(--u)) 0 calc(24 * var(--u));
+  color: var(--you);
+  font-size: calc(18 * var(--u));
+  letter-spacing: 0.12em;
+}
+
+.dd-rules {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: calc(13 * var(--u)) calc(16 * var(--u));
+  margin: 0 0 calc(28 * var(--u));
+  font-size: calc(17 * var(--u));
+}
+
+.dd-rules dt {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.25em;
+}
+
+.dd-rules dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+.dd-rules dd b {
+  font-weight: 800;
+}
+
+.dd-rules .dd-glyph {
+  color: var(--gold);
+  direction: rtl;
+  font-size: calc(27 * var(--u));
+  letter-spacing: 0.12em;
+}
+
+.dd-dot {
+  width: calc(22 * var(--u));
+  height: calc(22 * var(--u));
+  border-radius: 50%;
+}
+
+.dd-dot.you {
+  background: #2267d8;
+  box-shadow: 0 0 0 calc(4 * var(--u)) var(--you);
+}
+
+.dd-dot.boss {
+  background: var(--red);
+  box-shadow: 0 0 0 calc(4 * var(--u)) #7a1d18, 0 0 calc(12 * var(--u)) rgba(255, 107, 98, 0.7);
+  transform: scale(1.15);
+}
+
+.dd-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(10 * var(--u));
+}
+
+.dd-button {
+  pointer-events: auto;
+  padding: calc(10 * var(--u)) calc(20 * var(--u));
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--glass);
+  color: var(--cream);
+  font: inherit;
+  cursor: pointer;
+}
+
+.dd-button:hover {
+  border-color: var(--gold);
+}
+
+.dd-button:focus-visible {
+  outline: 3px solid var(--you);
+  outline-offset: 2px;
+}
+
+.dd-button.primary {
+  padding: calc(13 * var(--u)) calc(38 * var(--u));
+  border-color: #ffe29a;
+  background: var(--gold);
+  color: var(--navy);
+  font-size: calc(21 * var(--u));
+  font-weight: 800;
+}
+
+.dd-button.primary .dd-key {
+  border-color: rgba(17, 27, 50, 0.45);
+  background: rgba(17, 27, 50, 0.1);
+  font-size: 0.65em;
+  vertical-align: middle;
+}
+
+.dd-title-keys {
+  margin: calc(14 * var(--u)) 0 0;
+  font-size: calc(12 * var(--u));
+  letter-spacing: 0.06em;
+  opacity: 0.6;
+}
+
+/* The one line under the logo: what you are and what to do. */
+.dd-goal {
+  margin: 0 0 calc(26 * var(--u));
+  color: var(--cream);
+  font-size: calc(19 * var(--u));
+  font-weight: 500;
+  letter-spacing: normal;
+}
+
+.dd-goal b {
+  font-weight: 800;
+}
+
+/* How to play: the full rules, over the title. */
+.dd-howto {
+  z-index: 3;
+  background: rgba(6, 9, 18, 0.62);
+  pointer-events: auto;
+}
+
+.dd-howto .dd-card {
+  max-height: 94vh;
+  overflow: auto;
+}
+
+.dd-howto .dd-rules {
+  margin: calc(14 * var(--u)) 0 0;
+  text-align: left;
+}
+
+.dd-howto .dd-title-keys {
+  margin-top: calc(18 * var(--u));
+}
+
+
+/* ── Pause and results ───────────────────────────────────────────────── */
+
+/* The pause menu hidden (Hide menu, H): the picture alone, still, with one
+   chip to bring the menu back. The pointer reaches the canvas (to turn the
+   camera): .dd itself takes none. */
+.dd-peek {
+  display: none;
+}
+
+.dd.peek > :not(.dd-peek),
+body.dd-peeking :is(#about-btn, #res-advice) {
+  display: none !important;
+}
+
+.dd.peek > .dd-peek {
+  display: block;
+  position: absolute;
+  top: calc(18 * var(--u));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: calc(8 * var(--u)) calc(16 * var(--u));
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(13, 19, 36, 0.72);
+  color: var(--cream);
+  font: inherit;
+  font-size: calc(14 * var(--u));
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+
+.dd-shade {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(6, 9, 18, 0.5);
+}
+
+.dd-card {
+  box-sizing: border-box;
+  min-width: calc(430 * var(--u));
+  max-width: 94vw;
+  padding: calc(26 * var(--u)) calc(38 * var(--u));
+  border: 1px solid var(--line);
+  border-radius: calc(22 * var(--u));
+  background: rgba(13, 19, 36, 0.92);
+  text-align: center;
+}
+
+.dd-card h2 {
+  margin: 0 0 calc(10 * var(--u));
+  font-size: calc(24 * var(--u));
+  letter-spacing: 0.12em;
+}
+
+.dd-card .dd-buttons {
+  justify-content: center;
+  margin-top: calc(20 * var(--u));
+}
+
+.dd-reached {
+  color: var(--gold);
+  letter-spacing: 0.06em;
+}
+
+.dd-final {
+  color: var(--gold);
+  font-size: calc(96 * var(--u));
+  line-height: 1;
+}
+
+.dd-record {
+  color: var(--you);
+  letter-spacing: 0.08em;
+}
+
+.dd-stats {
+  display: flex;
+  justify-content: center;
+  gap: calc(22 * var(--u));
+  margin-top: calc(18 * var(--u));
+}
+
+.dd-stats div {
+  font-size: calc(30 * var(--u));
+}
+
+.dd-stats small {
+  display: block;
+  font-size: calc(11 * var(--u));
+  letter-spacing: 0.1em;
+  opacity: 0.7;
+}
+
+.dd-tip {
+  margin: calc(16 * var(--u)) 0 0;
+  font-weight: 500;
+  /* Room for the key caps between lines. */
+  line-height: 2.1;
+  opacity: 0.85;
+}
+
+/* ── Motion ──────────────────────────────────────────────────────────── */
+
+@keyframes dd-slot {
+  40% {
+    transform: scale(1.3);
+  }
+}
+
+@keyframes dd-refill {
+  30% {
+    transform: translateX(-50%) scale(1.1);
+    border-color: var(--gold);
+  }
+}
+
+@keyframes dd-deny {
+  25% {
+    transform: translateX(calc(-50% - 7px));
+    border-color: var(--red);
+  }
+  75% {
+    transform: translateX(calc(-50% + 7px));
+    border-color: var(--red);
+  }
+}
+
+@keyframes dd-hurt {
+  30% {
+    border-color: var(--red);
+    background: rgba(160, 30, 30, 0.8);
+  }
+}
+
+
+@keyframes dd-combo {
+  35% {
+    transform: scale(1.18);
+  }
+}
+
+@keyframes dd-full {
+  to {
+    box-shadow: 0 0 calc(32 * var(--u)) rgba(245, 187, 80, 0.95);
+  }
+}
+
+/* `scale`, not `transform`: hud.js positions the label with its transform. */
+@keyframes dd-paid {
+  30% {
+    scale: 1.5;
+    color: #ffe29a;
+  }
+}
+
+@keyframes dd-flame {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.2);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.5);
+  }
+}
+
+@keyframes dd-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.7);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-50%, -60%) scale(1.12);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-50%, -120%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -160%) scale(1);
+  }
+}
+
+@keyframes dd-banner {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  78% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dd-slot.on,
+  .dd-ram.refilled,
+  .dd-ram.denied,
+  .dd-ram.full,
+  .dd-combo.up,
+  .dd-candles i.new::before {
+    animation: none;
+  }
+
+  .dd-bar,
+  .dd-pot {
+    transition: none;
+  }
+
+  .dd-pop {
+    animation: dd-banner 0.95s linear forwards;
+    transform: translate(-50%, -100%);
+  }
+}
+
+/* ── Loading (in index.html, before the HUD exists) ──────────────────── */
+
+.dd-loader svg {
+  width: 74px;
+  height: 100px;
+  fill: #2f7ae5;
+  animation: dd-load 0.9s linear infinite;
+}
+
+.dd-loader-name {
+  margin-top: 20px;
+  color: #fff4dd;
+  font: 400 56px/1 'Derby', ui-serif, serif;
+}
+
+.dd-loader-name span {
+  color: #f5bb50;
+}
+
+.dd-loader-note {
+  color: #9fb0cc;
+  font: 500 15px/1.4 system-ui, sans-serif;
+}
+
+/* The scene's download (runtime/loading.js loadingProgress): a thin bar, the
+   megabytes under it. */
+.dd-progress {
+  width: min(320px, 70vw);
+  color: #9fb0cc;
+  font: 500 13px/1.4 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.dd-progress[hidden] {
+  display: none;
+}
+
+.dd-progress i {
+  --done: 0;
+  display: block;
+  height: 4px;
+  margin-bottom: 6px;
+  border-radius: 2px;
+  background: linear-gradient(#f5bb50, #f5bb50) left / calc(var(--done) * 100%) 100% no-repeat,
+    rgba(255, 244, 221, 0.12);
+}
+
+/* A Chanukah fact while it loads (runtime/loading.js rotates them). */
+.dd-fact {
+  max-width: min(560px, 86vw);
+  min-height: 4.2em;
+  margin: 6px auto 18px;
+  padding: 14px 20px;
+  border: 1px solid rgba(245, 187, 80, 0.28);
+  border-radius: 14px;
+  background: rgba(255, 244, 221, 0.04);
+  color: #fff4dd;
+  font: 500 16px/1.5 ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+  text-align: center;
+  transition: opacity 0.4s ease;
+}
+
+.dd-fact span {
+  /* The line breaks written in facts.txt are kept; within a line, balanced. */
+  white-space: pre-line;
+  text-wrap: balance;
+}
+
+.dd-fact b {
+  display: block;
+  margin-bottom: 4px;
+  color: #f5bb50;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.dd-fact.fading {
+  opacity: 0;
+}
+
+/* The step-by-step log (runtime/loading.js): it shows where a slow start
+   spends its time, and it keeps something moving while it does. Each line is
+   stamped with the seconds since the page started, and also goes to the
+   console. */
+#loading-log {
+  height: 150px;
+}
+
+@keyframes dd-load {
+  50% {
+    transform: scaleX(-1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dd-loader svg {
+    animation: none;
+  }
+}
+
+/* ── The stats panel (Settings → Performance stats) ──────────────────── */
+
+/* Under the night panel, not over it: the panel is the runtime's
+   (runtime/stats.js), and sits top right where the night panel is. */
+.stats {
+  top: calc(110 * clamp(0.62px, min(0.0694vw, 0.111vh), 1.6px));
+  max-height: calc(100vh - 190px);
+}
+
+.settings-check {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #7fd1ff;
+  cursor: pointer;
+}
+
+/* ── Touch screens ───────────────────────────────────────────────────────
+   Everything here is under `.dd.touch` (dom/game.js: a phone or tablet, or
+   the last input was a touch), so a desktop never sees it. The words about
+   the controls come in two (hud.js, `both`); the controls themselves are
+   dom/game/touch.js. Their sizes are in CSS pixels, not --u: a thumb is the
+   same size on any screen. */
+
+.dd-tc,
+.dd-touch,
+.dd-rotate {
+  display: none;
+}
+
+.dd.touch .dd-kb {
+  display: none;
+}
+
+.dd.touch .dd-tc {
+  display: inline;
+}
+
+.dd.touch {
+  /* A phone's HUD a little larger than the window alone would make it. */
+  --u: clamp(0.7px, min(0.0694vw, 0.111vh), 1.6px);
+  -webkit-touch-callout: none;
+}
+
+.dd.touch .dd-touch {
+  display: block;
+}
+
+/* Paused (or a menu up): the controls step aside for it. */
+.dd.touch:not(.in-play) .dd-touch {
+  display: none;
+}
+
+/* The keyboard's own bits: the ram bar (the RAM button shows the charge),
+   the key line, and Fullscreen while playing (it is on the title and pause). */
+.dd.touch :is(.dd-ram, .dd-mute),
+.dd.touch.in-play .dd-fullscreen {
+  display: none;
+}
+
+/* The lives move up under the score: the bottom corners are the thumbs'. */
+.dd.touch .dd-lives {
+  top: calc(104 * var(--u));
+  bottom: auto;
+  padding: calc(6 * var(--u)) calc(10 * var(--u));
+}
+
+.dd.touch .dd-lives svg {
+  width: calc(20 * var(--u));
+  height: calc(27 * var(--u));
+}
+
+.dd.touch .dd-coach {
+  bottom: max(12px, env(safe-area-inset-bottom));
+  max-width: calc(100vw - 2 * clamp(120px, 34vh, 170px));
+  white-space: normal;
+  text-align: center;
+}
+
+.dd-touch {
+  position: absolute;
+  inset: 0;
+}
+
+/* The left thumb's half: a touch anywhere in it is the stick's centre. */
+.dd-stick-zone {
+  position: absolute;
+  top: 22%;
+  bottom: 0;
+  left: 0;
+  width: 50%;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.dd-stick {
+  position: absolute;
+  left: max(calc(24px + 15vh), calc(env(safe-area-inset-left) + 12vh));
+  bottom: calc(26px + 15vh);
+  width: clamp(96px, 30vh, 144px);
+  height: clamp(96px, 30vh, 144px);
+  box-sizing: border-box;
+  border: 2px solid rgba(101, 184, 255, 0.7);
+  border-radius: 50%;
+  background: rgba(13, 19, 36, 0.62);
+  box-shadow: 0 0 0 1px rgba(6, 9, 18, 0.5), 0 0 18px rgba(101, 184, 255, 0.25);
+  opacity: 0.9;
+  transform: translate(-50%, 50%);
+  transition: opacity 0.15s ease;
+}
+
+.dd-stick.held {
+  opacity: 1;
+  transform: translate(-50%, -50%);
+}
+
+.dd-stick-arrows {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: rgba(255, 244, 221, 0.7);
+}
+
+.dd-stick-label {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--cream);
+  font: 800 13px / 1 ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+.dd-stick.held :is(.dd-stick-label, .dd-stick-arrows) {
+  display: none;
+}
+
+/* Until the first touch: a ring pulses out of the stick. */
+.dd-stick.hint::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border: 3px solid var(--you);
+  border-radius: 50%;
+  animation: dd-stick-hint 1.4s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes dd-stick-hint {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+.dd-stick i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44%;
+  height: 44%;
+  margin: -22% 0 0 -22%;
+  border-radius: 50%;
+  background: var(--you);
+  box-shadow: 0 0 0 3px rgba(255, 244, 221, 0.55);
+}
+
+/* The RAM button: the ring fills with the ram, and with the charge while held
+   (gold, then red when it is about to fizzle). */
+.dd-ram-button {
+  --fill: 1;
+  --ring: rgba(101, 184, 255, 0.85);
+  position: absolute;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: clamp(92px, 30vh, 136px);
+  height: clamp(92px, 30vh, 136px);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(13, 19, 36, 0.88) 0 62%, transparent 63%),
+    conic-gradient(var(--ring) calc(var(--fill) * 360deg), rgba(255, 244, 221, 0.16) 0);
+  color: var(--cream);
+  font: 800 clamp(15px, 4.6vh, 21px) / 1 ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dd-ram-button.ready {
+  --ring: var(--green);
+}
+
+.dd-ram-button.charging {
+  --ring: var(--gold);
+}
+
+.dd-ram-button.pressed {
+  transform: scale(0.94);
+}
+
+.dd-ram-button.full {
+  color: #ffe29a;
+  box-shadow: 0 0 22px rgba(245, 187, 80, 0.75);
+  animation: dd-full 0.5s ease-in-out infinite alternate;
+}
+
+.dd-ram-button.straining {
+  --ring: var(--red);
+  color: #ffb3a8;
+  box-shadow: 0 0 24px rgba(255, 90, 80, 0.8);
+  animation: dd-full 0.18s ease-in-out infinite alternate;
+}
+
+/* Pause and Camera, above the RAM button. */
+.dd-touch-buttons {
+  position: absolute;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + clamp(92px, 30vh, 136px) + 12px);
+  display: flex;
+  gap: 10px;
+}
+
+.dd-touch-button {
+  display: grid;
+  place-items: center;
+  width: clamp(40px, 12vh, 52px);
+  height: clamp(40px, 12vh, 52px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--glass);
+  color: var(--gold);
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dd-touch-button svg {
+  width: 52%;
+  height: 52%;
+  fill: currentColor;
+}
+
+/* Buttons anywhere: a tap is a tap, never a zoom. */
+.dd.touch :is(.dd-button, .dd-fullscreen) {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The title on a short screen (a phone on its side): tighter, so it fits. */
+@media (max-height: 520px) {
+  .dd.touch .dd-title {
+    padding: 0 max(calc(36 * var(--u)), env(safe-area-inset-left));
+  }
+
+  .dd.touch .dd-logo {
+    font-size: calc(80 * var(--u));
+  }
+
+  .dd.touch .dd-sub {
+    margin: calc(10 * var(--u)) 0 calc(14 * var(--u));
+  }
+
+  .dd.touch .dd-rules {
+    gap: calc(8 * var(--u)) calc(14 * var(--u));
+  }
+
+  .dd.touch .dd-card {
+    padding: calc(16 * var(--u)) calc(26 * var(--u));
+  }
+
+  .dd.touch .dd-card .dd-buttons {
+    margin-top: calc(12 * var(--u));
+  }
+}
+
+/* A phone held upright: the table needs the width. */
+@media (orientation: portrait) and (max-width: 600px) {
+  .dd.touch .dd-rotate {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    background: rgba(6, 9, 18, 0.97);
+    pointer-events: auto;
+    text-align: center;
+  }
+
+  .dd-rotate b {
+    display: block;
+    color: var(--gold);
+    font-size: 22px;
+  }
+
+  .dd-rotate small {
+    display: block;
+    margin-top: 8px;
+    font-size: 15px;
+    opacity: 0.7;
+  }
+
+  /* Where a tap can rotate the game (play-fullscreen.js rotateOffer): the
+     whole screen is the button. */
+  .dd-rotate-tap {
+    width: 100%;
+    height: 100%;
+    padding: 24px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .dd-rotate-tap small {
+    opacity: 0.9;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .dd-rotate-tap:focus-visible {
+    outline: 3px solid var(--you);
+    outline-offset: -6px;
+  }
+}
+
+/* The loading screen on a short screen (a phone on its side): the fact
+   first, the log smaller. */
+@media (max-height: 520px) {
+  .dd-fact {
+    min-height: 0;
+    margin: 4px auto 8px;
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+
+  #loading-log {
+    height: 48px;
+  }
+}

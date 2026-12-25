@@ -1,0 +1,663 @@
+pan_x = 0.0
+pan_y = 0.0
+zoom = 1.0
+
+[library]
+version = 1
+root = "5b0d6a2e-8a51-4d3c-9b63-0f6a3e7c1a01"
+
+[[library.samples]]
+id = "5b0d6a2e-8a51-4d3c-9b63-0f6a3e7c1a01"
+name = "sfx_impact"
+kind = "sound"
+
+[[library.samples.graph.nodes]]
+id = "a217d1f4-e7e0-4582-b5f3-8521875baff9"
+label = "impact_WORKLET"
+
+[library.samples.graph.nodes.kind]
+kind = "audio_worklet"
+
+[library.samples.graph.nodes.kind.props]
+module = "300e67f5-8312-4f0a-bcf8-e46b75a1bc92"
+processor_name = "impact"
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "trigger"
+min = 0.0
+max = 1000000.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 0.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "kind"
+min = 0.0
+max = 10.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 1.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "strength"
+min = 0.0
+max = 1.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 0.6000000238418579
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "size_a"
+min = 0.4000000059604645
+max = 3.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 1.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "size_b"
+min = 0.4000000059604645
+max = 3.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 1.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "ring"
+min = 0.0
+max = 1.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 0.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "air"
+min = 0.0
+max = 1.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 0.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "gain"
+min = 0.0
+max = 2.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 1.0
+
+[[library.samples.graph.nodes]]
+id = "2ca53b88-fa02-4777-b611-01108134c4ae"
+label = "impact_PANNER"
+
+[library.samples.graph.nodes.kind]
+kind = "panner"
+
+[library.samples.graph.nodes.kind.props]
+panning_model = "equalpower"
+distance_model = "inverse"
+ref_distance = 2.5
+max_distance = 60.0
+rolloff_factor = 1.0
+cone_inner_angle = 360.0
+cone_outer_angle = 360.0
+cone_outer_gain = 0.0
+
+[library.samples.graph.nodes.kind.props.position_x]
+value = 0.0
+
+[library.samples.graph.nodes.kind.props.position_y]
+value = 0.0
+
+[library.samples.graph.nodes.kind.props.position_z]
+value = -1.0
+
+[library.samples.graph.nodes.kind.props.orientation_x]
+value = 1.0
+
+[library.samples.graph.nodes.kind.props.orientation_y]
+value = 0.0
+
+[library.samples.graph.nodes.kind.props.orientation_z]
+value = 0.0
+
+[[library.samples.graph.nodes]]
+id = "fc9d0dbb-e88b-4286-9559-96291fffed14"
+label = "impact_out"
+
+[library.samples.graph.nodes.kind]
+kind = "output"
+
+[library.samples.graph.nodes.kind.props.gain]
+value = 1.0
+
+[[library.samples.graph.connections]]
+
+[library.samples.graph.connections.from]
+from = "node_output"
+node = "a217d1f4-e7e0-4582-b5f3-8521875baff9"
+output = 0
+
+[library.samples.graph.connections.to]
+to = "node_input"
+node = "2ca53b88-fa02-4777-b611-01108134c4ae"
+input = 0
+
+[[library.samples.graph.connections]]
+
+[library.samples.graph.connections.from]
+from = "node_output"
+node = "2ca53b88-fa02-4777-b611-01108134c4ae"
+output = 0
+
+[library.samples.graph.connections.to]
+to = "node_input"
+node = "fc9d0dbb-e88b-4286-9559-96291fffed14"
+input = 0
+
+[library.samples.trigger]
+release = 0.0
+
+[[library.samples]]
+id = "5b0d6a2e-8a51-4d3c-9b63-0f6a3e7c1a02"
+name = "sfx_spin"
+kind = "sound"
+
+[[library.samples.graph.nodes]]
+id = "d85e0477-6386-4e1f-9f72-104d5091e7d3"
+label = "spin_WORKLET"
+
+[library.samples.graph.nodes.kind]
+kind = "audio_worklet"
+
+[library.samples.graph.nodes.kind.props]
+module = "a404a9cd-a279-4c70-81e1-deb474ce7acf"
+processor_name = "spin"
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "speed"
+min = 0.0
+max = 10.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 0.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "along"
+min = -60.0
+max = 60.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 0.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "lat"
+min = 0.0
+max = 60.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 0.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "skid"
+min = 0.0
+max = 1.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 0.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "spin"
+min = 0.0
+max = 50.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 0.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "wobble"
+min = 0.0
+max = 1.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 0.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "size"
+min = 0.4000000059604645
+max = 3.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 1.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "mine"
+min = 0.0
+max = 1.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 0.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "approach"
+min = -1.0
+max = 1.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 0.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "px"
+min = -3.5
+max = 3.5
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 0.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "pz"
+min = -3.5
+max = 3.5
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 0.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "air"
+min = 0.0
+max = 1.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 0.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "gain"
+min = 0.0
+max = 2.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 1.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "hit"
+min = 0.0
+max = 1000000000.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 0.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "hit_v"
+min = 0.0
+max = 12.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 0.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "hit_m"
+min = 0.2
+max = 2.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 1.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "hit_guest"
+min = 0.0
+max = 4.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 0.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "hit_gsize"
+min = 0.4
+max = 3.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 1.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "hit_gpitch"
+min = 0.7
+max = 1.4
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 1.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "hit_flags"
+min = 0.0
+max = 255.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 0.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "hit_gain"
+min = 0.0
+max = 1.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 1.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "press"
+min = 0.0
+max = 1.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 0.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "pitch"
+min = 0.7
+max = 1.4
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 1.0
+
+[[library.samples.graph.nodes]]
+id = "116341a9-1b7c-4fb7-a98f-11416777b6b9"
+label = "spin_PANNER"
+
+[library.samples.graph.nodes.kind]
+kind = "panner"
+
+[library.samples.graph.nodes.kind.props]
+panning_model = "equalpower"
+distance_model = "inverse"
+ref_distance = 1.5
+max_distance = 60.0
+rolloff_factor = 1.3
+cone_inner_angle = 360.0
+cone_outer_angle = 360.0
+cone_outer_gain = 0.0
+
+[library.samples.graph.nodes.kind.props.position_x]
+value = 0.0
+
+[library.samples.graph.nodes.kind.props.position_y]
+value = 0.0
+
+[library.samples.graph.nodes.kind.props.position_z]
+value = -1.0
+
+[library.samples.graph.nodes.kind.props.orientation_x]
+value = 1.0
+
+[library.samples.graph.nodes.kind.props.orientation_y]
+value = 0.0
+
+[library.samples.graph.nodes.kind.props.orientation_z]
+value = 0.0
+
+[[library.samples.graph.nodes]]
+id = "04e7a473-6d54-42a5-973d-08d918f768ff"
+label = "spin_out"
+
+[library.samples.graph.nodes.kind]
+kind = "output"
+
+[library.samples.graph.nodes.kind.props.gain]
+value = 1.0
+
+[[library.samples.graph.connections]]
+
+[library.samples.graph.connections.from]
+from = "node_output"
+node = "d85e0477-6386-4e1f-9f72-104d5091e7d3"
+output = 0
+
+[library.samples.graph.connections.to]
+to = "node_input"
+node = "116341a9-1b7c-4fb7-a98f-11416777b6b9"
+input = 0
+
+[[library.samples.graph.connections]]
+
+[library.samples.graph.connections.from]
+from = "node_output"
+node = "116341a9-1b7c-4fb7-a98f-11416777b6b9"
+output = 0
+
+[library.samples.graph.connections.to]
+to = "node_input"
+node = "04e7a473-6d54-42a5-973d-08d918f768ff"
+input = 0
+
+[library.samples.trigger]
+release = 0.0
+
+[[library.samples]]
+id = "9f3101d0-fdb4-4a01-aaa3-e64ccf926214"
+name = "sfx_charge"
+kind = "sound"
+
+[[library.samples.graph.nodes]]
+id = "23ea7f43-38a7-4b6c-8e01-7581fa866ca5"
+label = "charge_WORKLET"
+
+[library.samples.graph.nodes.kind]
+kind = "audio_worklet"
+
+[library.samples.graph.nodes.kind.props]
+module = "abed4b8b-e12a-406c-87b8-44e60bd9a92f"
+processor_name = "charge"
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "charge"
+min = -1.0
+max = 2.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = -1.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "release"
+min = 0.0
+max = 1000000.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 0.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "power"
+min = 0.0
+max = 1.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 0.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "perfect"
+min = 0.0
+max = 1.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 0.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "air"
+min = 0.0
+max = 1.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 0.0
+
+[[library.samples.graph.nodes.kind.props.parameters]]
+name = "gain"
+min = 0.0
+max = 2.0
+
+[library.samples.graph.nodes.kind.props.parameters.param]
+value = 1.0
+
+[[library.samples.graph.nodes]]
+id = "87e26905-b087-4dcc-a0a6-3896800e381e"
+label = "charge_PANNER"
+
+[library.samples.graph.nodes.kind]
+kind = "panner"
+
+[library.samples.graph.nodes.kind.props]
+panning_model = "HRTF"
+distance_model = "inverse"
+ref_distance = 2.5
+max_distance = 60.0
+rolloff_factor = 1.0
+cone_inner_angle = 360.0
+cone_outer_angle = 360.0
+cone_outer_gain = 0.0
+
+[library.samples.graph.nodes.kind.props.position_x]
+value = 0.0
+
+[library.samples.graph.nodes.kind.props.position_y]
+value = 0.0
+
+[library.samples.graph.nodes.kind.props.position_z]
+value = -1.0
+
+[library.samples.graph.nodes.kind.props.orientation_x]
+value = 1.0
+
+[library.samples.graph.nodes.kind.props.orientation_y]
+value = 0.0
+
+[library.samples.graph.nodes.kind.props.orientation_z]
+value = 0.0
+
+[[library.samples.graph.nodes]]
+id = "460b90f6-fe88-4e1e-99c6-9e5ce55142b7"
+label = "charge_out"
+
+[library.samples.graph.nodes.kind]
+kind = "output"
+
+[library.samples.graph.nodes.kind.props.gain]
+value = 1.0
+
+[[library.samples.graph.connections]]
+
+[library.samples.graph.connections.from]
+from = "node_output"
+node = "23ea7f43-38a7-4b6c-8e01-7581fa866ca5"
+output = 0
+
+[library.samples.graph.connections.to]
+to = "node_input"
+node = "87e26905-b087-4dcc-a0a6-3896800e381e"
+input = 0
+
+[[library.samples.graph.connections]]
+
+[library.samples.graph.connections.from]
+from = "node_output"
+node = "87e26905-b087-4dcc-a0a6-3896800e381e"
+output = 0
+
+[library.samples.graph.connections.to]
+to = "node_input"
+node = "460b90f6-fe88-4e1e-99c6-9e5ce55142b7"
+input = 0
+
+[library.samples.trigger]
+release = 0.0
+
+[[library.assets.wasm_modules]]
+id = "300e67f5-8312-4f0a-bcf8-e46b75a1bc92"
+label = "impact"
+
+[library.assets.wasm_modules.source]
+kind = "path"
+data = "assets/300e67f5-8312-4f0a-bcf8-e46b75a1bc92.wasm"
+
+[[library.assets.wasm_modules]]
+id = "a404a9cd-a279-4c70-81e1-deb474ce7acf"
+label = "spin"
+
+[library.assets.wasm_modules.source]
+kind = "path"
+data = "assets/a404a9cd-a279-4c70-81e1-deb474ce7acf.wasm"
+
+[[library.assets.wasm_modules]]
+id = "abed4b8b-e12a-406c-87b8-44e60bd9a92f"
+label = "charge"
+
+[library.assets.wasm_modules.source]
+kind = "path"
+data = "assets/abed4b8b-e12a-406c-87b8-44e60bd9a92f.wasm"
+
+[library.listener.position_x]
+value = 0.0
+
+[library.listener.position_y]
+value = 0.0
+
+[library.listener.position_z]
+value = 0.0
+
+[library.listener.forward_x]
+value = 0.0
+
+[library.listener.forward_y]
+value = 0.0
+
+[library.listener.forward_z]
+value = -1.0
+
+[library.listener.up_x]
+value = 0.0
+
+[library.listener.up_y]
+value = 1.0
+
+[library.listener.up_z]
+value = 0.0
+
+[[layout]]
+id = "a217d1f4-e7e0-4582-b5f3-8521875baff9"
+x = 0.0
+y = 0.0
+
+[[layout]]
+id = "2ca53b88-fa02-4777-b611-01108134c4ae"
+x = 260.0
+y = 0.0
+
+[[layout]]
+id = "fc9d0dbb-e88b-4286-9559-96291fffed14"
+x = 520.0
+y = 0.0
+
+[[layout]]
+id = "d85e0477-6386-4e1f-9f72-104d5091e7d3"
+x = 0.0
+y = 0.0
+
+[[layout]]
+id = "116341a9-1b7c-4fb7-a98f-11416777b6b9"
+x = 260.0
+y = 0.0
+
+[[layout]]
+id = "04e7a473-6d54-42a5-973d-08d918f768ff"
+x = 520.0
+y = 0.0
+
+[[layout]]
+id = "23ea7f43-38a7-4b6c-8e01-7581fa866ca5"
+x = 0.0
+y = 0.0
+
+[[layout]]
+id = "87e26905-b087-4dcc-a0a6-3896800e381e"
+x = 260.0
+y = 0.0
+
+[[layout]]
+id = "460b90f6-fe88-4e1e-99c6-9e5ce55142b7"
+x = 520.0
+y = 0.0

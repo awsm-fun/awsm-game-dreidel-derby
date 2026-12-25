@@ -1,0 +1,27 @@
+# Build output
+dist/
+app/build/
+renderer/target/
+audio/target/
+audio/worklets/target/
+
+# Task's checksum cache (taskfile/media.yml uses `sources`)
+.task/
+
+# Editor / OS
+.cache/
+.DS_Store
+
+# Stray native artifacts
+*.o
+*.dSYM/
+
+# Local tooling (.mcp.json has paths of this computer in it)
+.claude/
+.mcp.json
+.env
+
+# What media/bundle and media/audio (tracked: the game loads them) are made
+# from: Blender files, textures, the editor project, the brief, backups. Too
+# big for git.
+/media/original/

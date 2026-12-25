@@ -1,0 +1,33 @@
+# The sound's DSP: Rust AudioWorklet processors for the awsm-audio project in
+# media/audio/. Each crate is one `.wasm` module that an `audio_worklet` node
+# of the project runs (`task audio:worklets` builds them and copies each over
+# the project asset it is attached as).
+#
+#   impact  every knock, ram, kick, clang, landing and fall: modal synthesis
+#           driven by a strike's kind, strength and the sizes of what met
+#   spin    the player's dreidel turning on its tip: a whirr and the grit of
+#           the board, driven live by its spin and speed
+#
+# Both also build for the host, for `cargo run --example render` (WAV files
+# of every sound at several strengths, to listen to and measure without a
+# browser): `task audio:render`.
+[workspace]
+members = ["impact", "spin", "charge"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+awsm-audio-worklet = "2.7"
+
+# Runs on the audio thread, every 128 samples: speed first, then size (the
+# modules are a few tens of KB either way).
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"

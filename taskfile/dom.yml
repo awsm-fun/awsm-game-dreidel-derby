@@ -1,0 +1,63 @@
+# The page (dom/): plain files, no build step, copied into dist/ as they are:
+#
+#   dom/index.html   → dist/index.html    the page shell
+#   dom/game.js      → dist/game.js       your game's side of the page
+#   dom/runtime/     → dist/runtime/      the runtime: boot, input, HUD, sound, panels, bridge view
+version: '3'
+
+tasks:
+  build:
+    desc: Copy dom/ into dist/, then dist/dom.stamp (COI=1, which `task build` passes, adds the COOP/COEP service-worker shim)
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - mkdir -p dist
+      - cp -R dom/. dist/
+      # Shim for static hosts that cannot send the COOP/COEP headers
+      # (e.g. GitHub Pages): copy it next to the page and swap the marker
+      # comment in index.html for its <script> tag. It must run before
+      # runtime/main.js, which is why it sits in <head> as a classic script.
+      - |
+        if [ "{{.COI}}" = "1" ]; then
+          cp tools/coi-serviceworker.js dist/
+          sed 's|<!-- coi-serviceworker[^>]*-->|<script src="coi-serviceworker.js"></script>|' dom/index.html > dist/index.html
+        else
+          rm -f dist/coi-serviceworker.js
+        fi
+      - touch dist/dom.stamp
+
+  check:
+    desc: Syntax-check the page's JavaScript (it has no build step, so nothing else would before a browser does)
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      # As modules: checked as plain scripts, node gives up at the first
+      # `import` without looking at the rest of the file.
+      - |
+        for file in dom/*.js dom/game/*.js dom/runtime/*.js dom/runtime/kit/*.js renderer/web/*.js; do
+          node --input-type=module --check < "$file" || { echo "dom:check: syntax error in $file"; exit 1; }
+        done
+      # The page's logic tests (the auto-Lite trigger, dom/runtime/tune.js).
+      - node --test dom/test/*.test.mjs
+      - task: kit-check
+
+  kit-check:
+    desc: 'Check that dom/runtime/kit/ holds the JS of the awsm-renderer-kit tag renderer/Cargo.toml pins (fetches that tag; KIT=<checkout> checks against a local checkout instead)'
+    dir: '{{.ROOT_DIR}}'
+    vars:
+      KIT: '{{.KIT | default ""}}'
+    cmds:
+      # The page's copies of the kit's JS must match the kit the renderer is
+      # built with: the two speak one protocol. Update them with the kit's
+      # scripts/sync-js.sh after changing the tag.
+      - |
+        tag=$(sed -n 's/^awsm-renderer-settings = .*tag = "\([^"]*\)".*/\1/p' renderer/Cargo.toml)
+        [ -n "$tag" ] || { echo "dom:kit-check: no awsm-renderer-kit tag in renderer/Cargo.toml"; exit 1; }
+        kit="{{.KIT}}"
+        if [ -z "$kit" ]; then
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          mkdir "$tmp/kit"
+          curl -fsSL -o "$tmp/kit.tar.gz" "https://codeload.github.com/awsm-fun/awsm-renderer-kit/tar.gz/refs/tags/$tag"
+          tar -xzf "$tmp/kit.tar.gz" --strip-components=1 -C "$tmp/kit"
+          kit="$tmp/kit"
+        fi
+        "$kit/scripts/sync-js.sh" . --check

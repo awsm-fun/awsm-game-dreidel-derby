@@ -1,0 +1,13 @@
+[package]
+name = "impact"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+# cdylib: the worklet module. rlib: for the host-side render example.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+awsm-audio-worklet.workspace = true

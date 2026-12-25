@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Dreidel Derby</title>
+    <link rel="icon" href="data:," />
+    <!-- coi-serviceworker (`task build` replaces this line with the shim's script tag) -->
+    <link rel="stylesheet" href="runtime/style.css" />
+    <link rel="stylesheet" href="game/hud.css" />
+    <script type="module" src="runtime/main.js"></script>
+    <!-- Every module runtime/main.js imports, however deep, fetched at once
+         rather than one level of imports after another (each level is a
+         round trip, and the workers only start once all have run: slow on a
+         phone's network). Keep in step with the imports: `task dom:check`
+         fails when a module is missing here (dom/test/preload.test.mjs). -->
+    <link rel="modulepreload" href="game.js" />
+    <link rel="modulepreload" href="game/audio.js" />
+    <link rel="modulepreload" href="game/hud.js" />
+    <link rel="modulepreload" href="game/keys.js" />
+    <link rel="modulepreload" href="game/play-fullscreen.js" />
+    <link rel="modulepreload" href="game/sfx.js" />
+    <link rel="modulepreload" href="game/touch.js" />
+    <link rel="modulepreload" href="runtime/about.js" />
+    <link rel="modulepreload" href="runtime/bridge.js" />
+    <link rel="modulepreload" href="runtime/kit/fullscreen.js" />
+    <link rel="modulepreload" href="runtime/kit/kit-web.js" />
+    <link rel="modulepreload" href="runtime/kit/settings.js" />
+    <link rel="modulepreload" href="runtime/kit/stats.js" />
+    <link rel="modulepreload" href="runtime/kit/tune.js" />
+    <link rel="modulepreload" href="runtime/loading.js" />
+    <link rel="modulepreload" href="runtime/modal.js" />
+    <!-- The title face, which the loading screen's name already uses (and
+         holds back until it is in): found here, not after the stylesheet. -->
+    <link rel="preload" href="fonts/FrankRuhlLibre-Black.ttf" as="font" type="font/ttf" crossorigin />
+  </head>
+  <body>
+    <!-- The page shell, shared by your game and the runtime. Yours to retitle:
+         the <title>, the About text and the loading screen's title below. -->
+    <!-- tabindex: focusable, so pressing it takes the keyboard (see runtime/main.js). -->
+    <canvas id="view" tabindex="-1"></canvas>
+
+    <!-- Everything drawn over the canvas. runtime/main.js fills in the HUD
+         (with your game's words from game.js); the behaviour lives in
+         runtime/about.js and the awsm-renderer-kit twins in runtime/kit/
+         (settings.js adds the Settings modal, the reduced-quality notice and
+         the compiling overlay in here; stats.js fills the stats panel).
+         Hidden as a whole when the page cannot start (runtime/loading.js,
+         fatal()). -->
+    <div id="ui">
+      <div class="hud" id="hud" aria-live="off" hidden></div>
+
+      <!-- Top right, under the clock. Opt-in through Settings → Performance stats
+           (or the Stats button under ?dev). runtime/kit/stats.js fills it with one
+           collapsible group per thread. -->
+      <div class="stats" id="stats" hidden></div>
+
+      <!-- Outside the canvas, so pressing them never reaches the game. -->
+      <button class="stats-btn" id="stats-btn" type="button" hidden>Stats</button>
+      <button class="about-btn" id="about-btn" type="button" hidden>About</button>
+      <!-- Settings opens from the title and pause menus. -->
+      <button class="settings-btn" id="settings-btn" type="button" hidden>Settings</button>
+
+      <!-- The About modal: what the demo is (About) and what the Stats panel's
+           numbers mean (Stats). The tabs are wired up in runtime/about.js. -->
+      <div class="about-overlay" id="about" hidden>
+        <div class="about-modal" role="dialog" aria-modal="true" aria-labelledby="about-title">
+          <button class="about-close" type="button" aria-label="Close" data-close>×</button>
+          <header class="about-header">
+            <h2 id="about-title">Dreidel Derby</h2>
+            <a
+              class="about-github"
+              href="https://github.com/awsm-fun/awsm-template-physics-multithreaded-c"
+              target="_blank"
+              rel="noopener"
+              >View the template on GitHub ↗</a
+            >
+          </header>
+          <div class="about-tabs" role="tablist" aria-label="About this demo">
+            <button
+              class="about-tab"
+              type="button"
+              role="tab"
+              id="about-tab-about"
+              aria-controls="about-panel-about"
+              aria-selected="true"
+            >
+              About
+            </button>
+            <button
+              class="about-tab"
+              type="button"
+              role="tab"
+              id="about-tab-stats"
+              aria-controls="about-panel-stats"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              Stats
+            </button>
+          </div>
+
+          <div
+            class="about-panel"
+            role="tabpanel"
+            id="about-panel-about"
+            aria-labelledby="about-tab-about"
+            tabindex="0"
+          >
+            <p>
+              A physics brawler over eight nights of Chanukah. You are the blue dreidel: ram the
+              rivals off the table, grab gelt for a fully charged ram, and collect the four letters
+              for Miracle Spin.
+            </p>
+            <h3>Controls</h3>
+            <table class="about-keys">
+              <tr>
+                <th>W A S D or arrows</th>
+                <td>move</td>
+              </tr>
+              <tr>
+                <th>Space or Shift</th>
+                <td>hold to charge, release to ram</td>
+              </tr>
+              <tr>
+                <th>C</th>
+                <td>camera: overview, close, chase or the dreidel's eye</td>
+              </tr>
+              <tr>
+                <th>Mouse</th>
+                <td>hold the button to charge, let go to ram where it points · right-drag turns the overview or close camera · wheel zooms</td>
+              </tr>
+              <tr>
+                <th>Esc or P</th>
+                <td>pause</td>
+              </tr>
+              <tr>
+                <th>M</th>
+                <td>sound</td>
+              </tr>
+              <tr>
+                <th>F</th>
+                <td>fullscreen (Esc leaves it; P pauses there)</td>
+              </tr>
+            </table>
+            <h3>How it works</h3>
+            <p>
+              A C game on
+              <a href="https://github.com/erincatto/box3d" target="_blank" rel="noopener">Box3D</a>,
+              at a fixed 240 steps a second, drawn by
+              <a href="https://scene.awsm.fun" target="_blank" rel="noopener">AwsmRenderer</a>.
+              The Hebrew and logo typeface is Frank Ruhl Libre (SIL Open Font License).
+            </p>
+          </div>
+
+          <div
+            class="about-panel"
+            role="tabpanel"
+            id="about-panel-stats"
+            aria-labelledby="about-tab-stats"
+            tabindex="0"
+            hidden
+          >
+            <p>
+              The Stats button (bottom left) opens a panel: a frame budget first, then one group
+              per thread. Each group's header shows its main number; click a group to open its
+              breakdown. A breakdown is only measured while its group is open, so the panel costs
+              nothing when it is closed.
+            </p>
+            <p>
+              <span class="about-unit">ms / frame</span> is time per rendered frame.
+              <span class="about-unit">µs / step</span> is time per simulation step (1000 µs =
+              1 ms). <span class="about-unit">/ s</span> is per second.
+            </p>
+
+            <h3>frame budget</h3>
+            <dl>
+              <dt>budget</dt>
+              <dd>
+                The time one display refresh allows: 16.7 ms at 60 Hz, 8.3 ms at 120 Hz. It comes
+                from your display's measured refresh rate.
+              </dd>
+              <dt>headroom</dt>
+              <dd>
+                The budget minus the largest lane below. The GPU and the threads work in parallel,
+                so their times do not add up: each one has to fit the budget on its own. If it
+                reads <code>over by …</code>, that lane cannot keep up with the display.
+              </dd>
+              <dt>the lanes</dt>
+              <dd>
+                One row for the GPU and one per thread: the time it uses per frame, out of the
+                budget. Here: the GPU, the renderer, the app worker and the page. The app worker's
+                lane is its whole step, Box3D's included, times the steps in a frame.
+              </dd>
+              <dt>latency (renderer + GPU), reference only</dt>
+              <dd>
+                Roughly how long one frame takes from the renderer starting it to the GPU
+                finishing it. Not what the budget is checked against.
+              </dd>
+            </dl>
+            <p>
+              Missed frames while there is headroom mean something is waiting rather than working,
+              for example the CPU waiting on the GPU.
+            </p>
+
+            <h3>display</h3>
+            <dl>
+              <dt>refresh rate</dt>
+              <dd>How often your display refreshes, as the browser paces this page.</dd>
+              <dt>frames presented</dt>
+              <dd>New frames shown per second (fps). Never more than the refresh rate.</dd>
+              <dt>missed frames</dt>
+              <dd>
+                Refreshes that went by without a new frame. A steady count is visible stutter:
+                lower the resolution or the anti-aliasing in Settings.
+              </dd>
+            </dl>
+
+            <h3 data-lane="gpu">GPU</h3>
+            <dl>
+              <dt>GPU time per frame</dt>
+              <dd>
+                How long the GPU works on a frame, from timestamp queries. Reads
+                <code>n/a</code> where the browser or the GPU does not offer them.
+              </dd>
+              <dt>the rows</dt>
+              <dd>
+                One per render pass. Some GPUs (Apple's) run passes overlapped, so the rows can
+                add up to more than the frame.
+              </dd>
+            </dl>
+
+            <h3 data-lane="renderer">renderer (render worker)</h3>
+            <dl>
+              <dt>the header</dt>
+              <dd>The render thread's CPU time per frame.</dd>
+              <dt>read app state + interpolate</dt>
+              <dd>
+                Reads the two latest simulation steps and blends between them for this frame's
+                exact moment.
+              </dd>
+              <dt>clips + particles</dt>
+              <dd>
+                Plays the scene's own animation (clips, scrolling textures) and moves its
+                particles. Close to nothing for a scene without them.
+              </dd>
+              <dt>set camera, update transforms</dt>
+              <dd>Sets the view, and turns the new poses into world matrices.</dd>
+              <dt>render (encode + submit)</dt>
+              <dd>
+                The renderer's own work, split into <code>prepare</code> (uploading this frame's
+                data to the GPU), <code>passes</code> (encoding each render pass),
+                <code>submit</code> (handing the frame to the GPU) and
+                <code>outside the scopes</code> (the little that is left untimed). The smallest
+                rows are folded into "N more under 1 µs".
+              </dd>
+            </dl>
+
+            <h3 data-lane="sim">app (C, app worker)</h3>
+            <dl>
+              <dt>the header</dt>
+              <dd>
+                CPU time of the app's own code in one fixed simulation step, without Box3D's
+                part.
+              </dd>
+              <dt>steps</dt>
+              <dd>
+                Steps per second. Fixed (240), whatever the display does; the renderer blends
+                between steps.
+              </dd>
+              <dt>late frames</dt>
+              <dd>
+                Frames drawn before the app had finished the moment they show; such a frame holds
+                the previous pose. The row and the header turn red if it keeps happening.
+              </dd>
+              <dt>read scene, read input, game logic, poses + contact events, publish</dt>
+              <dd>The parts of a step, in order (Box3D's step runs after the game logic).</dd>
+              <dt>driven nodes, last cue</dt>
+              <dd>How many scene nodes the game poses, and the latest game event.</dd>
+            </dl>
+
+            <h3 data-lane="sim">physics (Box3D, N threads)</h3>
+            <dl>
+              <dt>the header</dt>
+              <dd>
+                The time of Box3D's step, which the app worker runs together with its solver
+                threads.
+              </dd>
+              <dt>find pairs, collide, solve, sensors</dt>
+              <dd>
+                The stages of the step, as Box3D reports them, with the parts of its solver under
+                <code>solve</code>.
+              </dd>
+            </dl>
+
+            <h3 data-lane="page">page (main thread)</h3>
+            <dl>
+              <dt>frame marks + sound cues</dt>
+              <dd>
+                The page's own work per frame: marking the frame's input and playing the sound
+                cues. It should stay tiny; the heavy work is in the workers.
+              </dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- In the static HTML so it shows the moment the page arrives, while the
+         workers are still downloading and compiling. runtime/loading.js appends the
+         progress lines, fades it out when the first frames are up, and shows
+         it again while the scene is reloaded. -->
+    <div id="loading">
+      <div class="dd-loader" aria-hidden="true">
+        <svg viewBox="0 0 28 38"><path d="M12 1h4v9h-4zM3 11h22v15L14 37 3 26z" /></svg>
+      </div>
+      <div class="dd-loader-name">Dreidel <span>Derby</span></div>
+      <p class="dd-loader-note">Lighting the candles… the first visit takes a little longer.</p>
+      <!-- The scene's download, while it lasts (runtime/loading.js loadingProgress). -->
+      <div class="dd-progress" id="loading-progress" role="progressbar" aria-label="Downloading the table"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><i></i><span aria-hidden="true"></span></div>
+      <!-- A Chanukah fact while it loads, a new one every few seconds: they
+           are in facts.txt (runtime/loading.js shows them; hidden until the
+           first is in). -->
+      <div class="dd-fact fading" id="loading-fact" aria-live="polite">
+        <b>Did you know?</b>
+        <span></span>
+      </div>
+      <div id="loading-log"><div>loading code… (fetching and compiling the wasm modules)</div></div>
+    </div>
+
+    <div id="error" role="alert" hidden>
+      <h2>Something went wrong</h2>
+      <pre id="error-text"></pre>
+    </div>
+  </body>
+</html>

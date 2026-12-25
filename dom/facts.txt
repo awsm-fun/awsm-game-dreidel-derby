@@ -1,0 +1,81 @@
+# The Chanukah facts shown while the game loads (dom/runtime/loading.js),
+# one at a time in a shuffled order, a new one every few seconds.
+#
+# How to edit:
+#   - A blank line separates one fact from the next.
+#   - A line break inside a fact is kept: break a long fact where it reads
+#     best, and it wraps there on every screen (a narrow one may still wrap a
+#     long line further).
+#   - Lines starting with # are notes like this one, never shown.
+#   - Plain text: quotes, Hebrew and emoji are all fine.
+#
+# Sources: Shabbat 21b–23a; Rambam, Hilchot Megillah veChanukah 3;
+# Shulchan Aruch, Orach Chaim 671, 673, 676, 679, 682–684;
+# Orthodox Union, The Lights of Chanukah: Laws and Customs;
+# Chabad.org, How to Play Dreidel and Additional Customs.
+
+On many Israeli dreidels, the Peh (פ) stands for “po” (here).
+“Nes gadol haya po” means “A great miracle happened here.”
+Outside Israel, Shin (ש) usually stands for “sham” (there).
+
+Chanukah means “dedication.”
+It celebrates the Maccabees’ rededication
+of the Second Temple in Jerusalem.
+
+The Talmud tells of a sealed jar of pure oil.
+It held enough for one day, but by a miracle
+it kept the Temple menorah burning for eight days.
+
+In a common version of dreidel, Nun (נ) gets nothing,
+Gimel (ג) takes the whole pot, Hei (ה) takes half,
+and Shin (ש) or Peh (פ) puts one token in.
+
+The shamash is the “helper” light.
+It is set apart from the Chanukah lights
+and is often used to light them.
+
+We follow Beit Hillel by lighting one Chanukah light
+on the first night and adding one each night,
+until we light eight on the last night.
+
+A common custom is to add each new light to the left
+of the previous ones and light the newest one first.
+
+Latkes are potato pancakes. Sufganiyot are doughnuts.
+Both are fried in oil, a reminder of the Chanukah miracle.
+
+“Dreidel” is Yiddish for a spinning top.
+In Hebrew it’s called a sevivon.
+
+The Chanukah lights publicize the miracle.
+Many families light by a doorway or window,
+according to their custom and circumstances.
+
+Giving children Chanukah gelt, or money,
+is a custom that can encourage Torah study and tzedakah.
+Chocolate coins are a newer tradition.
+
+Chanukah begins on the evening that starts 25 Kislev.
+The date stays the same on the Hebrew calendar
+and shifts on the civil calendar.
+
+The Temple menorah had seven lamps.
+A chanukiah has room for eight Chanukah lights,
+plus a separate place for the shamash.
+
+Olive oil is preferred for the Chanukah lights.
+Candles can also be used.
+
+On Friday we light the Chanukah lights before Shabbat begins.
+On Saturday night we wait until Shabbat ends.
+
+On all eight days of Chanukah, we say the full Hallel,
+a set of Psalms of praise, during morning prayers.
+
+On Chanukah we add Al HaNissim to the Amidah
+and to Birkat HaMazon, the blessing after a meal with bread.
+We thank Hashem for giving the few victory over the many.
+
+The Talmud teaches that women are also obligated
+in lighting the Chanukah lights,
+because they too were part of the miracle.
